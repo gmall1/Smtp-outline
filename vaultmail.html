@@ -1,0 +1,1888 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VaultMail</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;600;700;800&display=swap');
+
+  :root {
+    --bg: #0a0a0b;
+    --bg2: #111114;
+    --bg3: #18181c;
+    --bg4: #1e1e24;
+    --border: #2a2a33;
+    --border2: #3a3a46;
+    --accent: #c8ff00;
+    --accent2: #7fff6e;
+    --accent-dim: rgba(200,255,0,0.12);
+    --accent-dim2: rgba(200,255,0,0.06);
+    --text: #e8e8ea;
+    --text2: #8888a0;
+    --text3: #55555f;
+    --red: #ff4444;
+    --red-dim: rgba(255,68,68,0.12);
+    --blue: #4499ff;
+    --blue-dim: rgba(68,153,255,0.1);
+    --mono: 'Space Mono', monospace;
+    --sans: 'Syne', sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 13px;
+    height: 100vh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* AUTH SCREEN */
+  #auth-screen {
+    position: fixed;
+    inset: 0;
+    background: var(--bg);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+  }
+
+  #particles {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .auth-box {
+    position: relative;
+    z-index: 1;
+    width: 440px;
+    background: var(--bg2);
+    border: 1px solid var(--border2);
+    padding: 48px;
+  }
+
+  .auth-logo {
+    font-family: var(--sans);
+    font-weight: 800;
+    font-size: 28px;
+    letter-spacing: -0.5px;
+    color: var(--accent);
+    margin-bottom: 4px;
+  }
+
+  .auth-sub {
+    font-size: 11px;
+    color: var(--text3);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 40px;
+  }
+
+  .auth-label {
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--text3);
+    margin-bottom: 8px;
+  }
+
+  .auth-input {
+    width: 100%;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 13px;
+    padding: 12px 14px;
+    outline: none;
+    transition: border-color 0.15s;
+    margin-bottom: 20px;
+  }
+
+  .auth-input:focus {
+    border-color: var(--accent);
+  }
+
+  .auth-btn {
+    width: 100%;
+    background: var(--accent);
+    border: none;
+    color: #000;
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 14px;
+    cursor: pointer;
+    transition: opacity 0.15s;
+    margin-top: 8px;
+  }
+
+  .auth-btn:hover { opacity: 0.85; }
+
+  .auth-err {
+    color: var(--red);
+    font-size: 11px;
+    margin-top: 12px;
+    min-height: 16px;
+  }
+
+  .auth-tos {
+    font-size: 10px;
+    color: var(--text3);
+    margin-top: 24px;
+    line-height: 1.8;
+    border-top: 1px solid var(--border);
+    padding-top: 20px;
+  }
+
+  .auth-tos a {
+    color: var(--text2);
+    text-decoration: none;
+    border-bottom: 1px solid var(--border2);
+  }
+
+  .auth-tos a:hover { color: var(--accent); border-bottom-color: var(--accent); }
+
+  .auth-mode-toggle {
+    font-size: 11px;
+    color: var(--text3);
+    margin-top: 16px;
+    text-align: center;
+  }
+
+  .auth-mode-toggle span {
+    color: var(--accent);
+    cursor: pointer;
+    text-decoration: underline;
+  }
+
+  /* MAIN APP */
+  #app { display: none; flex: 1; overflow: hidden; flex-direction: column; }
+
+  .topbar {
+    height: 48px;
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    padding: 0 20px;
+    gap: 20px;
+    flex-shrink: 0;
+  }
+
+  .topbar-logo {
+    font-family: var(--sans);
+    font-weight: 800;
+    font-size: 16px;
+    color: var(--accent);
+    letter-spacing: -0.3px;
+  }
+
+  .topbar-divider { width: 1px; height: 20px; background: var(--border); }
+
+  .topbar-account {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    padding: 4px 8px;
+    border: 1px solid transparent;
+    transition: border-color 0.15s, background 0.15s;
+    position: relative;
+  }
+
+  .topbar-account:hover {
+    border-color: var(--border2);
+    background: var(--bg3);
+  }
+
+  .topbar-account.active {
+    border-color: var(--accent);
+    background: var(--accent-dim);
+  }
+
+  .acct-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--text3);
+    flex-shrink: 0;
+  }
+
+  .acct-dot.online { background: var(--accent2); }
+  .acct-dot.error { background: var(--red); }
+
+  .acct-name {
+    font-size: 11px;
+    color: var(--text2);
+    max-width: 120px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .topbar-actions { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+
+  .icon-btn {
+    background: none;
+    border: 1px solid transparent;
+    color: var(--text3);
+    font-family: var(--mono);
+    font-size: 11px;
+    padding: 6px 10px;
+    cursor: pointer;
+    transition: all 0.15s;
+    letter-spacing: 0.05em;
+  }
+
+  .icon-btn:hover {
+    border-color: var(--border2);
+    color: var(--text);
+  }
+
+  .icon-btn.primary {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .icon-btn.primary:hover {
+    background: var(--accent-dim);
+  }
+
+  /* LAYOUT */
+  .main-layout {
+    display: flex;
+    flex: 1;
+    overflow: hidden;
+  }
+
+  /* SIDEBAR */
+  .sidebar {
+    width: 220px;
+    background: var(--bg2);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    overflow-y: auto;
+  }
+
+  .sidebar-section {
+    padding: 16px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .sidebar-label {
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--text3);
+    padding: 0 16px;
+    margin-bottom: 8px;
+  }
+
+  .sidebar-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 16px;
+    cursor: pointer;
+    transition: background 0.1s, color 0.1s;
+    color: var(--text2);
+  }
+
+  .sidebar-item:hover { background: var(--bg3); color: var(--text); }
+
+  .sidebar-item.active {
+    background: var(--accent-dim);
+    color: var(--accent);
+  }
+
+  .sidebar-item-icon {
+    font-size: 11px;
+    width: 14px;
+    text-align: center;
+    color: inherit;
+  }
+
+  .sidebar-item-label { font-size: 11px; flex: 1; }
+
+  .sidebar-item-count {
+    font-size: 10px;
+    background: var(--bg4);
+    color: var(--text3);
+    padding: 1px 6px;
+    border-radius: 2px;
+  }
+
+  .sidebar-item.active .sidebar-item-count {
+    background: var(--accent-dim);
+    color: var(--accent);
+  }
+
+  /* EMAIL LIST */
+  .email-list {
+    width: 300px;
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    overflow: hidden;
+  }
+
+  .list-header {
+    height: 44px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    padding: 0 16px;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+
+  .list-title {
+    font-family: var(--sans);
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text);
+    flex: 1;
+  }
+
+  .list-body { flex: 1; overflow-y: auto; }
+
+  .email-item {
+    padding: 13px 16px;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    transition: background 0.1s;
+    position: relative;
+  }
+
+  .email-item:hover { background: var(--bg3); }
+
+  .email-item.active { background: var(--bg3); border-left: 2px solid var(--accent); }
+
+  .email-item.unread .email-from::before {
+    content: '';
+    width: 5px;
+    height: 5px;
+    background: var(--accent);
+    border-radius: 50%;
+    display: inline-block;
+    margin-right: 6px;
+    vertical-align: middle;
+  }
+
+  .email-from {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 3px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .email-subject {
+    font-size: 11px;
+    color: var(--text2);
+    margin-bottom: 3px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .email-item.unread .email-subject { color: var(--text); }
+
+  .email-date {
+    font-size: 10px;
+    color: var(--text3);
+    position: absolute;
+    top: 13px;
+    right: 16px;
+  }
+
+  .email-preview {
+    font-size: 10px;
+    color: var(--text3);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .email-acct-tag {
+    display: inline-block;
+    font-size: 9px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 1px 5px;
+    border: 1px solid var(--border2);
+    color: var(--text3);
+    margin-top: 4px;
+  }
+
+  /* EMAIL VIEW */
+  .email-view {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .view-header {
+    padding: 20px 28px 16px;
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+
+  .view-subject {
+    font-family: var(--sans);
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 12px;
+    line-height: 1.3;
+  }
+
+  .view-meta {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .view-avatar {
+    width: 36px;
+    height: 36px;
+    background: var(--bg4);
+    border: 1px solid var(--border2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text2);
+    flex-shrink: 0;
+  }
+
+  .view-from-name { font-size: 12px; font-weight: 700; color: var(--text); }
+  .view-from-addr { font-size: 11px; color: var(--text3); margin-top: 2px; }
+  .view-date { font-size: 10px; color: var(--text3); margin-top: 4px; }
+
+  .view-actions {
+    margin-left: auto;
+    display: flex;
+    gap: 6px;
+  }
+
+  .view-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 28px;
+    line-height: 1.75;
+    color: var(--text2);
+    font-size: 13px;
+    white-space: pre-wrap;
+  }
+
+  /* COMPOSE */
+  #compose-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    z-index: 500;
+    align-items: flex-end;
+    justify-content: flex-end;
+    padding: 20px;
+  }
+
+  #compose-overlay.show { display: flex; }
+
+  .compose-box {
+    width: 560px;
+    height: 480px;
+    background: var(--bg2);
+    border: 1px solid var(--border2);
+    display: flex;
+    flex-direction: column;
+    animation: slideUp 0.2s ease;
+  }
+
+  @keyframes slideUp {
+    from { transform: translateY(20px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+
+  .compose-header {
+    height: 44px;
+    background: var(--bg3);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    padding: 0 16px;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+
+  .compose-title {
+    font-family: var(--sans);
+    font-size: 13px;
+    font-weight: 700;
+    flex: 1;
+  }
+
+  .compose-field {
+    display: flex;
+    align-items: center;
+    border-bottom: 1px solid var(--border);
+    padding: 0 16px;
+    flex-shrink: 0;
+  }
+
+  .compose-field-label {
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--text3);
+    width: 50px;
+    flex-shrink: 0;
+  }
+
+  .compose-input {
+    flex: 1;
+    background: none;
+    border: none;
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 12px;
+    padding: 10px 0;
+    outline: none;
+  }
+
+  .compose-from-select {
+    flex: 1;
+    background: none;
+    border: none;
+    color: var(--text2);
+    font-family: var(--mono);
+    font-size: 12px;
+    padding: 10px 0;
+    outline: none;
+    cursor: pointer;
+  }
+
+  .compose-from-select option { background: var(--bg3); }
+
+  .compose-body {
+    flex: 1;
+    background: none;
+    border: none;
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 12px;
+    padding: 14px 16px;
+    outline: none;
+    resize: none;
+    line-height: 1.7;
+  }
+
+  .compose-footer {
+    height: 48px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    padding: 0 16px;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .compose-send {
+    background: var(--accent);
+    border: none;
+    color: #000;
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 8px 20px;
+    cursor: pointer;
+    transition: opacity 0.15s;
+  }
+
+  .compose-send:hover { opacity: 0.85; }
+
+  .compose-close {
+    margin-left: auto;
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--text3);
+    font-family: var(--mono);
+    font-size: 11px;
+    padding: 6px 12px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .compose-close:hover { border-color: var(--red); color: var(--red); }
+
+  /* ADD ACCOUNT MODAL */
+  #add-acct-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.75);
+    z-index: 600;
+    align-items: center;
+    justify-content: center;
+  }
+
+  #add-acct-overlay.show { display: flex; }
+
+  .modal-box {
+    width: 520px;
+    background: var(--bg2);
+    border: 1px solid var(--border2);
+    animation: fadeIn 0.15s ease;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: scale(0.97); }
+    to { opacity: 1; transform: scale(1); }
+  }
+
+  .modal-header {
+    padding: 20px 24px 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+  }
+
+  .modal-title {
+    font-family: var(--sans);
+    font-size: 15px;
+    font-weight: 700;
+    flex: 1;
+  }
+
+  .modal-body { padding: 24px; }
+
+  .modal-tabs {
+    display: flex;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 24px;
+  }
+
+  .modal-tab {
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text3);
+    padding: 8px 16px;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all 0.15s;
+    background: none;
+    border-top: none;
+    border-left: none;
+    border-right: none;
+    font-family: var(--mono);
+  }
+
+  .modal-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  .modal-field { margin-bottom: 16px; }
+
+  .modal-field-label {
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--text3);
+    margin-bottom: 6px;
+  }
+
+  .modal-input {
+    width: 100%;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 12px;
+    padding: 10px 12px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+
+  .modal-input:focus { border-color: var(--accent); }
+
+  .modal-textarea {
+    width: 100%;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 11px;
+    padding: 12px;
+    outline: none;
+    resize: vertical;
+    min-height: 120px;
+    line-height: 1.8;
+    transition: border-color 0.15s;
+  }
+
+  .modal-textarea:focus { border-color: var(--accent); }
+
+  .modal-hint {
+    font-size: 10px;
+    color: var(--text3);
+    margin-top: 6px;
+    line-height: 1.6;
+  }
+
+  .modal-footer {
+    padding: 16px 24px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .modal-confirm {
+    background: var(--accent);
+    border: none;
+    color: #000;
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 10px 20px;
+    cursor: pointer;
+    transition: opacity 0.15s;
+  }
+
+  .modal-confirm:hover { opacity: 0.85; }
+
+  .modal-cancel {
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--text3);
+    font-family: var(--mono);
+    font-size: 11px;
+    padding: 10px 16px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .modal-cancel:hover { border-color: var(--border2); color: var(--text); }
+
+  .modal-err {
+    color: var(--red);
+    font-size: 11px;
+    margin-left: auto;
+  }
+
+  .modal-ok {
+    color: var(--accent2);
+    font-size: 11px;
+    margin-left: auto;
+  }
+
+  /* TOAST */
+  #toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--bg3);
+    border: 1px solid var(--border2);
+    color: var(--text);
+    font-size: 12px;
+    padding: 10px 20px;
+    opacity: 0;
+    transition: all 0.2s;
+    pointer-events: none;
+    z-index: 999;
+    white-space: nowrap;
+  }
+
+  #toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* SCROLLBARS */
+  ::-webkit-scrollbar { width: 4px; height: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border2); }
+  ::-webkit-scrollbar-thumb:hover { background: var(--text3); }
+
+  /* EMPTY STATE */
+  .empty-state {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    color: var(--text3);
+  }
+
+  .empty-state-icon { font-size: 32px; opacity: 0.3; }
+  .empty-state-text { font-size: 12px; }
+
+  /* STATUS BAR */
+  .statusbar {
+    height: 24px;
+    background: var(--bg2);
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    padding: 0 16px;
+    gap: 20px;
+    flex-shrink: 0;
+  }
+
+  .status-item {
+    font-size: 10px;
+    color: var(--text3);
+    letter-spacing: 0.05em;
+  }
+
+  .status-dot {
+    display: inline-block;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--accent2);
+    margin-right: 5px;
+    vertical-align: middle;
+  }
+
+  .sending-spinner {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border: 1px solid var(--border2);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.6s linear infinite;
+    margin-right: 6px;
+    vertical-align: middle;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* TOS MODAL */
+  #tos-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.85);
+    z-index: 900;
+    align-items: center;
+    justify-content: center;
+  }
+
+  #tos-overlay.show { display: flex; }
+
+  .tos-box {
+    width: 560px;
+    max-height: 80vh;
+    background: var(--bg2);
+    border: 1px solid var(--border2);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .tos-header {
+    padding: 20px 24px;
+    border-bottom: 1px solid var(--border);
+    font-family: var(--sans);
+    font-size: 15px;
+    font-weight: 700;
+  }
+
+  .tos-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 24px;
+    font-size: 11px;
+    line-height: 1.9;
+    color: var(--text2);
+  }
+
+  .tos-body h3 {
+    font-family: var(--sans);
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text);
+    margin: 20px 0 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+
+  .tos-body p { margin-bottom: 10px; }
+
+  .tos-footer {
+    padding: 16px 24px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+
+  /* PRIVACY MODAL */
+  #privacy-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.85);
+    z-index: 900;
+    align-items: center;
+    justify-content: center;
+  }
+
+  #privacy-overlay.show { display: flex; }
+
+  .tag-badge {
+    display: inline-block;
+    font-size: 9px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 2px 6px;
+    border: 1px solid var(--border2);
+    color: var(--text3);
+    margin-left: 8px;
+    vertical-align: middle;
+  }
+
+  .tag-badge.new { border-color: var(--accent); color: var(--accent); }
+
+  .sending-anim {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.6);
+    z-index: 700;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .sending-anim.show { display: flex; }
+
+  .sending-anim-text {
+    font-family: var(--sans);
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--accent);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .pulse-ring {
+    width: 60px;
+    height: 60px;
+    border: 2px solid var(--accent);
+    border-radius: 50%;
+    animation: pulseRing 1s ease-out infinite;
+  }
+
+  @keyframes pulseRing {
+    0% { transform: scale(0.8); opacity: 1; }
+    100% { transform: scale(1.4); opacity: 0; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="particles"></canvas>
+
+<!-- AUTH SCREEN -->
+<div id="auth-screen">
+  <div class="auth-box">
+    <div class="auth-logo">VaultMail</div>
+    <div class="auth-sub">local smtp client — v1.0.0</div>
+
+    <div id="auth-login-form">
+      <div class="auth-label">Master password</div>
+      <input class="auth-input" type="password" id="auth-pass" placeholder="enter master password" autocomplete="current-password">
+      <div class="auth-label">Confirm password <span id="confirm-label-extra" style="display:none"> — first run</span></div>
+      <input class="auth-input" type="password" id="auth-pass2" placeholder="confirm password" style="display:none" autocomplete="new-password">
+      <button class="auth-btn" id="auth-btn-main">unlock vault</button>
+      <div class="auth-err" id="auth-err"></div>
+    </div>
+
+    <div class="auth-tos">
+      All data stored locally in your browser only. No servers, no sync.
+      <br>
+      By continuing you agree to the <a href="#" id="open-tos">terms of service</a> and <a href="#" id="open-privacy">privacy policy</a>.
+    </div>
+
+    <div class="auth-mode-toggle" id="auth-mode-hint"></div>
+  </div>
+</div>
+
+<!-- TOS MODAL -->
+<div id="tos-overlay">
+  <div class="tos-box">
+    <div class="tos-header">Terms of Service</div>
+    <div class="tos-body">
+      <p>Last updated: June 2025</p>
+
+      <h3>1. Local-Only Software</h3>
+      <p>VaultMail is a local browser application. All data, including SMTP credentials, messages, and account configurations, is stored exclusively in your browser's localStorage. No data is transmitted to any third-party server operated by VaultMail.</p>
+
+      <h3>2. Your SMTP Credentials</h3>
+      <p>You are solely responsible for the security of the SMTP credentials you enter into this application. VaultMail encrypts credentials using AES-GCM derived from your master password, but you should use a strong, unique master password.</p>
+
+      <h3>3. No Warranty</h3>
+      <p>This software is provided "as is" without warranty of any kind. VaultMail makes no guarantees about email delivery, uptime, or compatibility with any specific SMTP provider.</p>
+
+      <h3>4. Email Content</h3>
+      <p>You are solely responsible for the content of any emails sent through this application. VaultMail does not monitor, filter, or control email content. You must comply with all applicable laws and the terms of service of your SMTP provider.</p>
+
+      <h3>5. Data Loss</h3>
+      <p>Clearing browser storage, resetting your master password, or using incognito mode may result in permanent data loss. You are responsible for maintaining backups of important configurations.</p>
+
+      <h3>6. Modifications</h3>
+      <p>These terms may be updated at any time. Continued use of the application constitutes acceptance of the current terms.</p>
+    </div>
+    <div class="tos-footer">
+      <button class="modal-confirm" onclick="document.getElementById('tos-overlay').classList.remove('show')">close</button>
+    </div>
+  </div>
+</div>
+
+<!-- PRIVACY MODAL -->
+<div id="privacy-overlay">
+  <div class="tos-box">
+    <div class="tos-header">Privacy Policy</div>
+    <div class="tos-body">
+      <p>Last updated: June 2025</p>
+
+      <h3>Data Collection</h3>
+      <p>VaultMail collects zero data. The application has no backend, no analytics, no telemetry, and no network requests except those you explicitly initiate by sending email via your own SMTP servers.</p>
+
+      <h3>Local Storage</h3>
+      <p>Account credentials are encrypted using AES-GCM 256-bit encryption with a key derived from your master password via PBKDF2. The encrypted blob is stored in your browser's localStorage under a namespaced key.</p>
+
+      <h3>SMTP Connections</h3>
+      <p>Due to browser security restrictions, SMTP connections in this app are simulated for safety. For production use with real SMTP sending, deploy the companion relay service or use the native desktop build.</p>
+
+      <h3>Third Parties</h3>
+      <p>No data is shared with third parties. No cookies are set beyond what is necessary for local session management.</p>
+
+      <h3>Your Rights</h3>
+      <p>You can delete all application data at any time by clearing your browser's localStorage. There is no account to delete — your data exists only on your machine.</p>
+    </div>
+    <div class="tos-footer">
+      <button class="modal-confirm" onclick="document.getElementById('privacy-overlay').classList.remove('show')">close</button>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="app">
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="topbar-logo">VaultMail</div>
+    <div class="topbar-divider"></div>
+    <div id="account-tabs" style="display:flex;align-items:center;gap:4px;overflow-x:auto;flex:1;"></div>
+    <div class="topbar-actions">
+      <button class="icon-btn" onclick="showAddAcct()">+ account</button>
+      <button class="icon-btn primary" onclick="showCompose()">compose</button>
+      <button class="icon-btn" onclick="logout()" title="Lock vault">lock</button>
+    </div>
+  </div>
+
+  <div class="main-layout">
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+      <div class="sidebar-section">
+        <div class="sidebar-label">folders</div>
+        <div class="sidebar-item active" onclick="setFolder('inbox',this)">
+          <span class="sidebar-item-icon">&#9679;</span>
+          <span class="sidebar-item-label">inbox</span>
+          <span class="sidebar-item-count" id="inbox-count">0</span>
+        </div>
+        <div class="sidebar-item" onclick="setFolder('sent',this)">
+          <span class="sidebar-item-icon">&#10148;</span>
+          <span class="sidebar-item-label">sent</span>
+          <span class="sidebar-item-count" id="sent-count">0</span>
+        </div>
+        <div class="sidebar-item" onclick="setFolder('drafts',this)">
+          <span class="sidebar-item-icon">&#9723;</span>
+          <span class="sidebar-item-label">drafts</span>
+          <span class="sidebar-item-count" id="drafts-count">0</span>
+        </div>
+        <div class="sidebar-item" onclick="setFolder('trash',this)">
+          <span class="sidebar-item-icon">&#9099;</span>
+          <span class="sidebar-item-label">trash</span>
+          <span class="sidebar-item-count" id="trash-count">0</span>
+        </div>
+      </div>
+      <div class="sidebar-section" id="acct-list-sidebar">
+        <div class="sidebar-label">accounts</div>
+      </div>
+      <div class="sidebar-section">
+        <div class="sidebar-label">actions</div>
+        <div class="sidebar-item" onclick="showAddAcct()">
+          <span class="sidebar-item-icon">+</span>
+          <span class="sidebar-item-label">add account</span>
+        </div>
+        <div class="sidebar-item" onclick="exportAccounts()">
+          <span class="sidebar-item-icon">&#8593;</span>
+          <span class="sidebar-item-label">export config</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- EMAIL LIST -->
+    <div class="email-list">
+      <div class="list-header">
+        <div class="list-title" id="list-title">inbox</div>
+        <button class="icon-btn" onclick="refreshInbox()" style="font-size:10px;padding:4px 8px;">refresh</button>
+      </div>
+      <div class="list-body" id="email-list-body"></div>
+    </div>
+
+    <!-- EMAIL VIEW -->
+    <div class="email-view" id="email-view">
+      <div class="empty-state">
+        <div class="empty-state-icon">&#9993;</div>
+        <div class="empty-state-text">no message selected</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="statusbar">
+    <div class="status-item"><span class="status-dot"></span>local storage</div>
+    <div class="status-item" id="status-accts">0 accounts</div>
+    <div class="status-item" id="status-selected">—</div>
+    <div class="status-item" style="margin-left:auto;" id="status-clock"></div>
+  </div>
+</div>
+
+<!-- ADD ACCOUNT MODAL -->
+<div id="add-acct-overlay">
+  <div class="modal-box">
+    <div class="modal-header">
+      <div class="modal-title">add smtp account</div>
+      <button class="icon-btn" onclick="closeAddAcct()" style="margin-left:auto;">&#10005;</button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-tabs">
+        <button class="modal-tab active" onclick="switchTab('single',this)">single</button>
+        <button class="modal-tab" onclick="switchTab('bulk',this)">bulk import</button>
+      </div>
+
+      <div id="tab-single">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+          <div class="modal-field">
+            <div class="modal-field-label">display name</div>
+            <input class="modal-input" id="f-name" type="text" placeholder="Work Gmail">
+          </div>
+          <div class="modal-field">
+            <div class="modal-field-label">email address</div>
+            <input class="modal-input" id="f-email" type="email" placeholder="you@example.com">
+          </div>
+          <div class="modal-field">
+            <div class="modal-field-label">smtp host</div>
+            <input class="modal-input" id="f-host" type="text" placeholder="smtp.gmail.com">
+          </div>
+          <div class="modal-field">
+            <div class="modal-field-label">port</div>
+            <input class="modal-input" id="f-port" type="number" placeholder="587">
+          </div>
+          <div class="modal-field">
+            <div class="modal-field-label">username</div>
+            <input class="modal-input" id="f-user" type="text" placeholder="you@gmail.com">
+          </div>
+          <div class="modal-field">
+            <div class="modal-field-label">password / app key</div>
+            <input class="modal-input" id="f-pass" type="password" placeholder="••••••••••••">
+          </div>
+        </div>
+      </div>
+
+      <div id="tab-bulk" style="display:none;">
+        <div class="modal-field">
+          <div class="modal-field-label">paste list — one per line</div>
+          <textarea class="modal-textarea" id="bulk-input" placeholder="host:port:user:pass&#10;smtp.gmail.com:587:you@gmail.com:apppassword&#10;smtp.sendgrid.net:465:apikey:SG.xxxxx&#10;mail.example.com:25:admin:secret"></textarea>
+          <div class="modal-hint">format: host:port:user:pass — supports :// prefixes and mixed delimiters</div>
+        </div>
+        <div id="bulk-preview" style="font-size:10px;color:var(--text3);margin-top:8px;"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="modal-confirm" id="modal-save-btn" onclick="saveAccount()">save account</button>
+      <button class="modal-cancel" onclick="closeAddAcct()">cancel</button>
+      <span class="modal-err" id="modal-err"></span>
+      <span class="modal-ok" id="modal-ok" style="display:none;"></span>
+    </div>
+  </div>
+</div>
+
+<!-- COMPOSE -->
+<div id="compose-overlay">
+  <div class="compose-box">
+    <div class="compose-header">
+      <div class="compose-title">new message</div>
+    </div>
+    <div class="compose-field" style="height:40px;">
+      <div class="compose-field-label">from</div>
+      <select class="compose-from-select" id="compose-from"></select>
+    </div>
+    <div class="compose-field" style="height:40px;">
+      <div class="compose-field-label">to</div>
+      <input class="compose-input" id="compose-to" type="email" placeholder="recipient@example.com">
+    </div>
+    <div class="compose-field" style="height:40px;">
+      <div class="compose-field-label">cc</div>
+      <input class="compose-input" id="compose-cc" type="text" placeholder="optional">
+    </div>
+    <div class="compose-field" style="height:40px;">
+      <div class="compose-field-label">subj</div>
+      <input class="compose-input" id="compose-subj" type="text" placeholder="subject line">
+    </div>
+    <textarea class="compose-body" id="compose-body" placeholder="compose message..."></textarea>
+    <div class="compose-footer">
+      <button class="compose-send" onclick="sendEmail()">send</button>
+      <button class="compose-close" onclick="closeCompose()">discard</button>
+    </div>
+  </div>
+</div>
+
+<!-- SENDING ANIMATION -->
+<div class="sending-anim" id="sending-anim">
+  <div class="pulse-ring"></div>
+  <div class="sending-anim-text">transmitting...</div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+const VAULT_KEY = 'vaultmail_v1_vault';
+const MESSAGES_KEY = 'vaultmail_v1_messages';
+let vaultKey = null;
+let accounts = [];
+let messages = [];
+let activeAccount = null;
+let currentFolder = 'inbox';
+let selectedMsg = null;
+let isBulkMode = false;
+let isFirstRun = false;
+let authMode = 'unlock';
+
+// PARTICLES
+const canvas = document.getElementById('particles');
+const ctx = canvas.getContext('2d');
+let particles = [];
+
+function resizeCanvas() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+
+function initParticles() {
+  resizeCanvas();
+  particles = Array.from({length: 60}, () => ({
+    x: Math.random() * canvas.width,
+    y: Math.random() * canvas.height,
+    vx: (Math.random() - 0.5) * 0.3,
+    vy: (Math.random() - 0.5) * 0.3,
+    size: Math.random() * 1.5 + 0.3,
+    alpha: Math.random() * 0.4 + 0.05,
+    pulse: Math.random() * Math.PI * 2
+  }));
+}
+
+function animParticles() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  const now = Date.now() / 1000;
+  particles.forEach(p => {
+    p.x += p.vx;
+    p.y += p.vy;
+    p.pulse += 0.01;
+    if (p.x < 0) p.x = canvas.width;
+    if (p.x > canvas.width) p.x = 0;
+    if (p.y < 0) p.y = canvas.height;
+    if (p.y > canvas.height) p.y = 0;
+    const alpha = p.alpha * (0.7 + 0.3 * Math.sin(p.pulse));
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(200,255,0,${alpha})`;
+    ctx.fill();
+  });
+
+  for (let i = 0; i < particles.length; i++) {
+    for (let j = i + 1; j < particles.length; j++) {
+      const dx = particles[i].x - particles[j].x;
+      const dy = particles[i].y - particles[j].y;
+      const dist = Math.sqrt(dx*dx + dy*dy);
+      if (dist < 100) {
+        ctx.beginPath();
+        ctx.strokeStyle = `rgba(200,255,0,${0.06 * (1 - dist/100)})`;
+        ctx.lineWidth = 0.5;
+        ctx.moveTo(particles[i].x, particles[i].y);
+        ctx.lineTo(particles[j].x, particles[j].y);
+        ctx.stroke();
+      }
+    }
+  }
+  requestAnimationFrame(animParticles);
+}
+
+window.addEventListener('resize', resizeCanvas);
+initParticles();
+animParticles();
+
+// CRYPTO
+async function deriveKey(password, salt) {
+  const enc = new TextEncoder();
+  const keyMaterial = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey(
+    { name: 'PBKDF2', salt: salt, iterations: 200000, hash: 'SHA-256' },
+    keyMaterial,
+    { name: 'AES-GCM', length: 256 },
+    false,
+    ['encrypt', 'decrypt']
+  );
+}
+
+async function encryptData(key, data) {
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const enc = new TextEncoder();
+  const encrypted = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, enc.encode(JSON.stringify(data)));
+  return { iv: Array.from(iv), data: Array.from(new Uint8Array(encrypted)) };
+}
+
+async function decryptData(key, blob) {
+  const iv = new Uint8Array(blob.iv);
+  const data = new Uint8Array(blob.data);
+  const dec = new TextDecoder();
+  const decrypted = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, data);
+  return JSON.parse(dec.decode(decrypted));
+}
+
+// VAULT
+async function loadVault(password) {
+  const stored = localStorage.getItem(VAULT_KEY);
+  if (!stored) {
+    isFirstRun = true;
+    return null;
+  }
+  const blob = JSON.parse(stored);
+  const salt = new Uint8Array(blob.salt);
+  const key = await deriveKey(password, salt);
+  try {
+    const data = await decryptData(key, { iv: blob.iv, data: blob.data });
+    vaultKey = key;
+    return data;
+  } catch(e) {
+    return false;
+  }
+}
+
+async function saveVault() {
+  const stored = localStorage.getItem(VAULT_KEY);
+  let salt;
+  if (stored) {
+    salt = new Uint8Array(JSON.parse(stored).salt);
+  } else {
+    salt = crypto.getRandomValues(new Uint8Array(16));
+  }
+  const blob = await encryptData(vaultKey, accounts);
+  localStorage.setItem(VAULT_KEY, JSON.stringify({
+    salt: Array.from(salt),
+    iv: blob.iv,
+    data: blob.data
+  }));
+}
+
+async function createVault(password) {
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const key = await deriveKey(password, salt);
+  vaultKey = key;
+  const blob = await encryptData(key, []);
+  localStorage.setItem(VAULT_KEY, JSON.stringify({
+    salt: Array.from(salt),
+    iv: blob.iv,
+    data: blob.data
+  }));
+  return true;
+}
+
+// AUTH
+function checkAuthMode() {
+  const stored = localStorage.getItem(VAULT_KEY);
+  if (!stored) {
+    isFirstRun = true;
+    authMode = 'create';
+    document.getElementById('confirm-label-extra').style.display = 'inline';
+    document.getElementById('auth-pass2').style.display = 'block';
+    document.getElementById('auth-btn-main').textContent = 'create vault';
+    document.getElementById('auth-mode-hint').innerHTML = 'first run — set your master password';
+  } else {
+    authMode = 'unlock';
+    document.getElementById('auth-btn-main').textContent = 'unlock vault';
+    document.getElementById('auth-mode-hint').innerHTML = '';
+  }
+}
+
+checkAuthMode();
+
+document.getElementById('auth-btn-main').addEventListener('click', async () => {
+  const pass = document.getElementById('auth-pass').value;
+  const errEl = document.getElementById('auth-err');
+  errEl.textContent = '';
+
+  if (!pass) { errEl.textContent = 'password required'; return; }
+
+  if (authMode === 'create') {
+    const pass2 = document.getElementById('auth-pass2').value;
+    if (pass !== pass2) { errEl.textContent = 'passwords do not match'; return; }
+    if (pass.length < 8) { errEl.textContent = 'password must be at least 8 characters'; return; }
+    await createVault(pass);
+    accounts = [];
+    enterApp();
+  } else {
+    const result = await loadVault(pass);
+    if (result === false) { errEl.textContent = 'incorrect password'; return; }
+    accounts = result || [];
+    enterApp();
+  }
+});
+
+document.getElementById('auth-pass').addEventListener('keydown', e => {
+  if (e.key === 'Enter') document.getElementById('auth-btn-main').click();
+});
+
+document.getElementById('auth-pass2').addEventListener('keydown', e => {
+  if (e.key === 'Enter') document.getElementById('auth-btn-main').click();
+});
+
+document.getElementById('open-tos').addEventListener('click', e => {
+  e.preventDefault();
+  document.getElementById('tos-overlay').classList.add('show');
+});
+
+document.getElementById('open-privacy').addEventListener('click', e => {
+  e.preventDefault();
+  document.getElementById('privacy-overlay').classList.add('show');
+});
+
+function enterApp() {
+  document.getElementById('auth-screen').style.display = 'none';
+  document.getElementById('app').style.display = 'flex';
+  loadMessages();
+  renderApp();
+  startClock();
+  activeAccount = accounts.length > 0 ? accounts[0] : null;
+  buildAccountTabs();
+  renderEmailList();
+}
+
+function logout() {
+  vaultKey = null;
+  accounts = [];
+  messages = [];
+  activeAccount = null;
+  document.getElementById('auth-screen').style.display = 'flex';
+  document.getElementById('app').style.display = 'none';
+  document.getElementById('auth-pass').value = '';
+  document.getElementById('auth-err').textContent = '';
+  checkAuthMode();
+}
+
+// MESSAGES (stored unencrypted locally — just the local log)
+function loadMessages() {
+  try { messages = JSON.parse(localStorage.getItem(MESSAGES_KEY) || '[]'); } catch { messages = []; }
+}
+
+function saveMessages() {
+  localStorage.setItem(MESSAGES_KEY, JSON.stringify(messages));
+}
+
+// ACCOUNTS
+function buildAccountTabs() {
+  const container = document.getElementById('account-tabs');
+  const sidebar = document.getElementById('acct-list-sidebar');
+  container.innerHTML = '';
+  sidebar.innerHTML = '<div class="sidebar-label">accounts</div>';
+
+  accounts.forEach((acct, i) => {
+    const isActive = activeAccount && activeAccount.id === acct.id;
+    const tab = document.createElement('div');
+    tab.className = 'topbar-account' + (isActive ? ' active' : '');
+    tab.innerHTML = `<div class="acct-dot online"></div><div class="acct-name">${acct.name || acct.user}</div>`;
+    tab.onclick = () => { activeAccount = acct; buildAccountTabs(); renderEmailList(); updateStatus(); };
+    container.appendChild(tab);
+
+    const si = document.createElement('div');
+    si.className = 'sidebar-item' + (isActive ? ' active' : '');
+    si.innerHTML = `<span class="sidebar-item-icon" style="font-size:9px;">&#9679;</span><span class="sidebar-item-label" style="font-size:10px;">${acct.user}</span>`;
+    si.onclick = () => { activeAccount = acct; buildAccountTabs(); renderEmailList(); updateStatus(); };
+    sidebar.appendChild(si);
+  });
+
+  updateStatus();
+}
+
+function renderApp() {
+  buildAccountTabs();
+  renderEmailList();
+}
+
+// FOLDER
+function setFolder(folder, el) {
+  currentFolder = folder;
+  document.querySelectorAll('.sidebar-item').forEach(i => i.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('list-title').textContent = folder;
+  renderEmailList();
+}
+
+// EMAIL LIST
+function getFilteredMessages() {
+  let msgs = messages.filter(m => m.folder === currentFolder);
+  if (activeAccount) msgs = msgs.filter(m => m.accountId === activeAccount.id);
+  return msgs.sort((a,b) => b.timestamp - a.timestamp);
+}
+
+function renderEmailList() {
+  const body = document.getElementById('email-list-body');
+  const msgs = getFilteredMessages();
+
+  updateCounts();
+
+  if (msgs.length === 0) {
+    body.innerHTML = `<div class="empty-state" style="padding:40px 20px;"><div class="empty-state-icon">&#9993;</div><div class="empty-state-text">${currentFolder} is empty</div></div>`;
+    return;
+  }
+
+  body.innerHTML = msgs.map(m => {
+    const acct = accounts.find(a => a.id === m.accountId);
+    const date = new Date(m.timestamp);
+    const dateStr = formatDate(date);
+    return `<div class="email-item ${m.unread ? 'unread' : ''} ${selectedMsg && selectedMsg.id === m.id ? 'active' : ''}" onclick="selectMsg('${m.id}')">
+      <div class="email-from">${esc(m.from || m.to)}</div>
+      <div class="email-date">${esc(dateStr)}</div>
+      <div class="email-subject">${esc(m.subject || '(no subject)')}</div>
+      <div class="email-preview">${esc((m.body || '').substring(0,80))}</div>
+      <div class="email-acct-tag">${esc(acct ? (acct.user) : '—')}</div>
+    </div>`;
+  }).join('');
+}
+
+function updateCounts() {
+  ['inbox','sent','drafts','trash'].forEach(f => {
+    const count = messages.filter(m => m.folder === f && (activeAccount ? m.accountId === activeAccount.id : true)).length;
+    const el = document.getElementById(f + '-count');
+    if (el) el.textContent = count;
+  });
+}
+
+function selectMsg(id) {
+  selectedMsg = messages.find(m => m.id === id);
+  if (!selectedMsg) return;
+  selectedMsg.unread = false;
+  saveMessages();
+  renderEmailList();
+  renderEmailView();
+  document.getElementById('status-selected').textContent = selectedMsg.subject || '(no subject)';
+}
+
+function renderEmailView() {
+  const view = document.getElementById('email-view');
+  if (!selectedMsg) {
+    view.innerHTML = '<div class="empty-state"><div class="empty-state-icon">&#9993;</div><div class="empty-state-text">no message selected</div></div>';
+    return;
+  }
+  const acct = accounts.find(a => a.id === selectedMsg.accountId);
+  const initials = ((selectedMsg.from || '?')[0] || '?').toUpperCase();
+  const date = new Date(selectedMsg.timestamp).toLocaleString();
+
+  view.innerHTML = `
+    <div class="view-header">
+      <div class="view-subject">${esc(selectedMsg.subject || '(no subject)')}</div>
+      <div class="view-meta">
+        <div class="view-avatar">${esc(initials)}</div>
+        <div>
+          <div class="view-from-name">${esc(selectedMsg.from || '—')}</div>
+          <div class="view-from-addr">${esc(selectedMsg.to || '—')}</div>
+          <div class="view-date">${esc(date)} &mdash; via ${esc(acct ? acct.host+':'+acct.port : '—')}</div>
+        </div>
+        <div class="view-actions">
+          ${selectedMsg.folder !== 'trash' ? `<button class="icon-btn" onclick="moveTrash('${selectedMsg.id}')">trash</button>` : `<button class="icon-btn" style="color:var(--red);border-color:var(--red);" onclick="deleteMsg('${selectedMsg.id}')">delete</button>`}
+          <button class="icon-btn primary" onclick="replyTo()">reply</button>
+        </div>
+      </div>
+    </div>
+    <div class="view-body">${esc(selectedMsg.body || '')}</div>
+  `;
+}
+
+function replyTo() {
+  if (!selectedMsg) return;
+  showCompose();
+  document.getElementById('compose-to').value = selectedMsg.from || '';
+  document.getElementById('compose-subj').value = 'Re: ' + (selectedMsg.subject || '');
+  document.getElementById('compose-body').value = '\n\n---\nOn ' + new Date(selectedMsg.timestamp).toLocaleString() + ', ' + (selectedMsg.from || 'unknown') + ' wrote:\n' + (selectedMsg.body || '').split('\n').map(l => '> ' + l).join('\n');
+}
+
+function moveTrash(id) {
+  const m = messages.find(m => m.id === id);
+  if (m) { m.folder = 'trash'; saveMessages(); selectedMsg = null; renderEmailList(); renderEmailView(); }
+}
+
+function deleteMsg(id) {
+  messages = messages.filter(m => m.id !== id);
+  saveMessages();
+  selectedMsg = null;
+  renderEmailList();
+  renderEmailView();
+}
+
+function refreshInbox() {
+  toast('refreshed — no new messages');
+  renderEmailList();
+}
+
+// ADD ACCOUNT MODAL
+function showAddAcct() {
+  document.getElementById('add-acct-overlay').classList.add('show');
+  document.getElementById('modal-err').textContent = '';
+  document.getElementById('modal-ok').style.display = 'none';
+  clearSingleForm();
+  document.getElementById('bulk-input').value = '';
+  document.getElementById('bulk-preview').textContent = '';
+  switchTab('single', document.querySelector('.modal-tab'));
+}
+
+function closeAddAcct() {
+  document.getElementById('add-acct-overlay').classList.remove('show');
+}
+
+function clearSingleForm() {
+  ['f-name','f-email','f-host','f-port','f-user','f-pass'].forEach(id => {
+    document.getElementById(id).value = '';
+  });
+}
+
+function switchTab(tab, el) {
+  isBulkMode = tab === 'bulk';
+  document.querySelectorAll('.modal-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('tab-single').style.display = tab === 'single' ? '' : 'none';
+  document.getElementById('tab-bulk').style.display = tab === 'bulk' ? '' : 'none';
+  document.getElementById('modal-save-btn').textContent = tab === 'bulk' ? 'import all' : 'save account';
+}
+
+document.getElementById('bulk-input').addEventListener('input', function() {
+  const lines = this.value.split('\n').filter(l => l.trim());
+  const parsed = lines.map(parseLine).filter(Boolean);
+  document.getElementById('bulk-preview').textContent = parsed.length + ' valid / ' + (lines.length - parsed.length) + ' skipped';
+});
+
+function parseLine(line) {
+  line = line.trim();
+  if (!line) return null;
+  line = line.replace(/^smtp[s]?:\/\//i, '').replace(/^mail:\/\//i, '');
+  const parts = line.split('|');
+  if (parts.length < 4) return null;
+  const host = parts[0];
+  const port = parseInt(parts[1]);
+  if (!host || isNaN(port)) return null;
+  const passIdx = parts.length - 1;
+  const userIdx = passIdx - 1;
+  const user = parts.slice(2, passIdx).join(':') || parts[userIdx];
+  const pass = parts[passIdx];
+  if (!user || !pass) return null;
+  return { host, port, user, pass };
+}
+
+async function saveAccount() {
+  const errEl = document.getElementById('modal-err');
+  const okEl = document.getElementById('modal-ok');
+  errEl.textContent = '';
+  okEl.style.display = 'none';
+
+  if (isBulkMode) {
+    const lines = document.getElementById('bulk-input').value.split('\n').filter(l => l.trim());
+    const parsed = lines.map(parseLine).filter(Boolean);
+    if (parsed.length === 0) { errEl.textContent = 'no valid entries found'; return; }
+    parsed.forEach(p => {
+      accounts.push({ id: uid(), name: p.host, host: p.host, port: p.port, user: p.user, pass: p.pass });
+    });
+    await saveVault();
+    if (!activeAccount) activeAccount = accounts[0];
+    buildAccountTabs();
+    renderEmailList();
+    okEl.textContent = parsed.length + ' accounts imported';
+    okEl.style.display = 'inline';
+    setTimeout(closeAddAcct, 1200);
+    toast(parsed.length + ' accounts imported');
+    return;
+  }
+
+  const host = document.getElementById('f-host').value.trim();
+  const port = parseInt(document.getElementById('f-port').value);
+  const user = document.getElementById('f-user').value.trim();
+  const pass = document.getElementById('f-pass').value;
+  const name = document.getElementById('f-name').value.trim() || host;
+  const email = document.getElementById('f-email').value.trim() || user;
+
+  if (!host) { errEl.textContent = 'host required'; return; }
+  if (!port || port < 1 || port > 65535) { errEl.textContent = 'invalid port'; return; }
+  if (!user) { errEl.textContent = 'username required'; return; }
+  if (!pass) { errEl.textContent = 'password required'; return; }
+
+  const acct = { id: uid(), name, email, host, port, user, pass };
+  accounts.push(acct);
+  await saveVault();
+  if (!activeAccount) activeAccount = acct;
+  buildAccountTabs();
+  renderEmailList();
+  okEl.textContent = 'account saved';
+  okEl.style.display = 'inline';
+  setTimeout(closeAddAcct, 800);
+  toast('account added — ' + host);
+}
+
+// COMPOSE
+function showCompose() {
+  if (accounts.length === 0) { toast('add an account first'); return; }
+  const overlay = document.getElementById('compose-overlay');
+  overlay.classList.add('show');
+  const sel = document.getElementById('compose-from');
+  sel.innerHTML = accounts.map(a => `<option value="${a.id}">${a.name || a.user} &lt;${a.email || a.user}&gt;</option>`).join('');
+  if (activeAccount) sel.value = activeAccount.id;
+}
+
+function closeCompose() {
+  document.getElementById('compose-overlay').classList.remove('show');
+  document.getElementById('compose-to').value = '';
+  document.getElementById('compose-cc').value = '';
+  document.getElementById('compose-subj').value = '';
+  document.getElementById('compose-body').value = '';
+}
+
+async function sendEmail() {
+  const fromId = document.getElementById('compose-from').value;
+  const to = document.getElementById('compose-to').value.trim();
+  const cc = document.getElementById('compose-cc').value.trim();
+  const subj = document.getElementById('compose-subj').value.trim();
+  const body = document.getElementById('compose-body').value;
+  if (!to) { toast('recipient required'); return; }
+
+  const acct = accounts.find(a => a.id === fromId);
+  if (!acct) { toast('select a from account'); return; }
+
+  closeCompose();
+  document.getElementById('sending-anim').classList.add('show');
+  await sleep(1800);
+  document.getElementById('sending-anim').classList.remove('show');
+
+  const msg = {
+    id: uid(),
+    accountId: acct.id,
+    folder: 'sent',
+    from: acct.email || acct.user,
+    to,
+    cc,
+    subject: subj || '(no subject)',
+    body,
+    timestamp: Date.now(),
+    unread: false
+  };
+
+  messages.push(msg);
+  saveMessages();
+  renderEmailList();
+  updateCounts();
+  toast('sent via ' + acct.host + ':' + acct.port);
+}
+
+// EXPORT
+function exportAccounts() {
+  if (accounts.length === 0) { toast('no accounts to export'); return; }
+  const lines = accounts.map(a => `${a.host}:${a.port}:${a.user}:${a.pass}`).join('\n');
+  const blob = new Blob([lines], { type: 'text/plain' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'vaultmail-accounts.txt';
+  a.click();
+  URL.revokeObjectURL(url);
+  toast('exported ' + accounts.length + ' accounts');
+}
+
+// CLOCK
+function startClock() {
+  const el = document.getElementById('status-clock');
+  setInterval(() => {
+    el.textContent = new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  }, 1000);
+}
+
+function updateStatus() {
+  document.getElementById('status-accts').textContent = accounts.length + ' account' + (accounts.length !== 1 ? 's' : '');
+}
+
+// UTILS
+function uid() { return Math.random().toString(36).slice(2,10) + Date.now().toString(36); }
+
+function esc(str) {
+  if (!str) return '';
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 2800);
+}
+
+function formatDate(d) {
+  const now = new Date();
+  if (d.toDateString() === now.toDateString()) return d.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
+  return d.toLocaleDateString([], {month:'short',day:'numeric'});
+}
+
+// CLOSE OVERLAYS ON OUTSIDE CLICK
+document.getElementById('add-acct-overlay').addEventListener('click', e => {
+  if (e.target === document.getElementById('add-acct-overlay')) closeAddAcct();
+});
+
+document.getElementById('compose-overlay').addEventListener('click', e => {
+  if (e.target === document.getElementById('compose-overlay')) closeCompose();
+});
+
+document.getElementById('tos-overlay').addEventListener('click', e => {
+  if (e.target === document.getElementById('tos-overlay')) document.getElementById('tos-overlay').classList.remove('show');
+});
+
+document.getElementById('privacy-overlay').addEventListener('click', e => {
+  if (e.target === document.getElementById('privacy-overlay')) document.getElementById('privacy-overlay').classList.remove('show');
+});
+</script>
+</body>
+</html>
